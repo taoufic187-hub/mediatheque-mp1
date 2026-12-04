@@ -1,37 +1,44 @@
 <?php
-require __DIR__ . '/data/livres.php';
-require __DIR__ . '/includes/fonctions.php';
+include "data/livres.php";
+include "includes/fonctions.php";
 
-$titrePage = 'Détail du livre';
+$titrePage = "Détail du livre";
 $livre = null;
-$erreur = '';
+$erreur = "";
 
-// Validation de l'identifiant : présent et entier positif
-if (!isset($_GET['id']) || $_GET['id'] === '') {
-    $erreur = 'Aucun identifiant de livre fourni.';
-} elseif (filter_var($_GET['id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) {
-    $erreur = 'Identifiant invalide.';
+// On vérifie l'id donné dans l'adresse (detail.php?id=3)
+if (!isset($_GET["id"]) || $_GET["id"] == "") {
+    $erreur = "Aucun identifiant de livre fourni.";
+} elseif (!ctype_digit($_GET["id"])) {
+    $erreur = "Identifiant invalide : il faut un nombre entier.";
 } else {
-    $livre = trouverLivreParId($livres, (int) $_GET['id']);
-    if ($livre === null) {
-        $erreur = 'Aucun livre ne correspond à cet identifiant.';
+    $livre = trouverLivreParId($livres, $_GET["id"]);
+    if ($livre == null) {
+        $erreur = "Aucun livre ne correspond à cet identifiant.";
     }
 }
 
-require __DIR__ . '/includes/header.php';
+include "includes/header.php";
 ?>
-<?php if ($livre === null): ?>
+
+<?php if ($livre == null) { ?>
+
     <h2>Erreur</h2>
-    <p class="erreur"><?= e($erreur) ?></p>
-<?php else: ?>
-    <h2><?= e($livre['titre']) ?></h2>
-    <ul>
-        <li><strong>Auteur :</strong> <?= e($livre['auteur']) ?></li>
-        <li><strong>Année :</strong> <?= e((string) $livre['annee']) ?></li>
-        <li><strong>Catégorie :</strong> <?= e($livre['categorie']) ?></li>
-        <li><strong>Prix :</strong> <?= e(number_format($livre['prix'], 0, ',', ' ')) ?> FCFA</li>
-        <li><strong>Disponibilité :</strong> <?= $livre['disponible'] ? 'Disponible' : 'Emprunté' ?></li>
-    </ul>
-<?php endif; ?>
-<p><a href="catalogue.php">&larr; Retour au catalogue</a></p>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+    <p class="erreur"><?php echo $erreur; ?></p>
+
+<?php } else { ?>
+
+    <h2><?php echo htmlspecialchars($livre["titre"]); ?></h2>
+    <p>Auteur : <?php echo htmlspecialchars($livre["auteur"]); ?></p>
+    <p>Année : <?php echo $livre["annee"]; ?></p>
+    <p>Catégorie : <?php echo htmlspecialchars($livre["categorie"]); ?></p>
+    <p>Prix : <?php echo number_format($livre["prix"], 0, ",", " "); ?> FCFA</p>
+    <p>Disponibilité :
+        <?php if ($livre["disponible"] == true) { echo "Disponible"; } else { echo "Emprunté"; } ?>
+    </p>
+
+<?php } ?>
+
+<p><a href="catalogue.php">Retour au catalogue</a></p>
+
+<?php include "includes/footer.php"; ?>

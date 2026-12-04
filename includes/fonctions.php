@@ -1,93 +1,57 @@
 <?php
-// Fonctions utilitaires du site.
+// Les fonctions du site
 
-/**
- * Échappe une valeur avant affichage (protection XSS).
- */
-function e(string $valeur): string
-{
-    return htmlspecialchars($valeur, ENT_QUOTES, 'UTF-8');
+// Affiche une ligne de tableau pour un livre
+function afficherLivre($livre) {
+    if ($livre["disponible"] == true) {
+        $dispo = "Disponible";
+    } else {
+        $dispo = "Emprunté";
+    }
+
+    echo "<tr>";
+    echo "<td><a href='detail.php?id=" . $livre["id"] . "'>" . htmlspecialchars($livre["titre"]) . "</a></td>";
+    echo "<td>" . htmlspecialchars($livre["auteur"]) . "</td>";
+    echo "<td>" . $livre["annee"] . "</td>";
+    echo "<td>" . htmlspecialchars($livre["categorie"]) . "</td>";
+    echo "<td>" . number_format($livre["prix"], 0, ",", " ") . " FCFA</td>";
+    echo "<td>" . $dispo . "</td>";
+    echo "</tr>";
 }
 
-/**
- * Retourne la ligne de tableau HTML d'un livre.
- */
-function afficherLivre(array $livre): string
-{
-    $dispo = $livre['disponible'] ? 'Disponible' : 'Emprunté';
-    $classe = $livre['disponible'] ? 'oui' : 'non';
-
-    return '<tr>'
-        . '<td><a href="detail.php?id=' . (int) $livre['id'] . '">' . e($livre['titre']) . '</a></td>'
-        . '<td>' . e($livre['auteur']) . '</td>'
-        . '<td>' . e((string) $livre['annee']) . '</td>'
-        . '<td>' . e($livre['categorie']) . '</td>'
-        . '<td>' . e(number_format($livre['prix'], 0, ',', ' ')) . ' FCFA</td>'
-        . '<td class="' . $classe . '">' . e($dispo) . '</td>'
-        . '</tr>';
-}
-
-/**
- * Retourne les livres d'une catégorie donnée.
- */
-function filtrerParCategorie(array $livres, string $categorie): array
-{
-    $resultat = [];
+// Garde seulement les livres d'une catégorie
+function filtrerParCategorie($livres, $categorie) {
+    $resultat = array();
     foreach ($livres as $livre) {
-        if ($livre['categorie'] === $categorie) {
+        if ($livre["categorie"] == $categorie) {
             $resultat[] = $livre;
         }
     }
     return $resultat;
 }
 
-/**
- * Cherche un livre par son id ; retourne null s'il n'existe pas.
- */
-function trouverLivreParId(array $livres, int $id): ?array
-{
+// Cherche un livre avec son id (renvoie null si on ne le trouve pas)
+function trouverLivreParId($livres, $id) {
     foreach ($livres as $livre) {
-        if ($livre['id'] === $id) {
+        if ($livre["id"] == $id) {
             return $livre;
         }
     }
     return null;
 }
 
-/**
- * Compte les livres dont 'disponible' vaut true.
- */
-function compterLivresDisponibles(array $livres): int
-{
+// Compte les livres disponibles
+function compterLivresDisponibles($livres) {
     $total = 0;
     foreach ($livres as $livre) {
-        if ($livre['disponible']) {
+        if ($livre["disponible"] == true) {
             $total++;
         }
     }
     return $total;
 }
 
-/**
- * Liste des catégories distinctes (pour le menu de filtrage).
- */
-function listerCategories(array $livres): array
-{
-    return array_values(array_unique(array_column($livres, 'categorie')));
-}
-
-/**
- * Date du jour en français (page « À propos »).
- */
-function dateDuJour(): string
-{
-    $jours = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-    $mois  = ['', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet',
-              'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-    $maintenant = new DateTime();
-
-    return $jours[(int) $maintenant->format('w')] . ' '
-        . $maintenant->format('j') . ' '
-        . $mois[(int) $maintenant->format('n')] . ' '
-        . $maintenant->format('Y');
+// Donne la date du jour
+function dateDuJour() {
+    return date("d/m/Y");
 }

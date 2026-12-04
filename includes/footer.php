@@ -1,6 +1,4 @@
-</main>
-<footer>
-    <p>&copy; <?= date('Y') ?> Médiathèque IPNET – TP1 IT 231</p>
-</footer>
+    <hr>
+    <p>Médiathèque IPNET - TP1 IT 231 - FARAM Taoufic</p>
 </body>
 </html>

@@ -1,19 +1,19 @@
-# Journal de bord – TP1 PHP (IT 231) – Médiathèque IPNET
+# Journal de bord - TP1 PHP (IT 231) - Médiathèque IPNET
 
 **Auteur : FARAM Taoufic**
 
 ## Difficultés rencontrées
-- **Chemins des fichiers inclus** : les pages utilisent `require` pour charger `header.php`, `footer.php`, `fonctions.php` et `livres.php`. Un mauvais chemin provoque une erreur fatale ; j'ai utilisé `__DIR__` pour que les chemins fonctionnent quel que soit le dossier de lancement.
-- **Validation des paramètres GET** : `categorie` et `id` viennent de l'URL et peuvent être absents, vides ou invalides (ex. `detail.php?id=abc`). Il a fallu prévoir chaque cas et afficher un message d'erreur propre au lieu d'une page cassée.
-- **Sécurité de l'affichage** : toutes les valeurs affichées doivent passer par `htmlspecialchars()`. Pour ne pas l'oublier, j'ai créé une petite fonction `e()` qui l'appelle.
+- Bien écrire les chemins des fichiers inclus (`include`) pour ne pas avoir d'erreur.
+- Vérifier ce qui vient de l'adresse (`$_GET`) : la catégorie ou l'id peuvent être absents ou faux (exemple : `detail.php?id=abc`).
+- Penser à protéger l'affichage avec `htmlspecialchars()`.
 
 ## Solutions apportées
-- `__DIR__` dans tous les `require`.
-- `in_array()` pour vérifier qu'une catégorie existe, `filter_var(..., FILTER_VALIDATE_INT)` pour vérifier l'id, puis `trouverLivreParId()` qui retourne `null` si le livre n'existe pas.
-- Les fonctions demandées (`afficherLivre`, `filtrerParCategorie`, `trouverLivreParId`, `compterLivresDisponibles`) sont regroupées dans `includes/fonctions.php`, ce qui garde les pages courtes et lisibles.
+- `include` pour le haut et le bas de page, afin de ne pas répéter le code.
+- `in_array()` pour vérifier qu'une catégorie existe, `ctype_digit()` pour vérifier que l'id est un nombre.
+- Les fonctions `afficherLivre`, `filtrerParCategorie`, `trouverLivreParId` et `compterLivresDisponibles` sont dans `includes/fonctions.php`.
 
 ## Ce que j'ai appris
-- Stocker des données dans un tableau associatif PHP et les parcourir avec `foreach`.
-- Découper un site en plusieurs fichiers avec `include`/`require` pour éviter de répéter le code.
-- Lire des paramètres d'URL avec `$_GET` et ne jamais leur faire confiance.
-- Protéger l'affichage avec `htmlspecialchars()` contre l'injection de HTML/JS (XSS).
+- Ranger des données dans un tableau et le parcourir avec `foreach`.
+- Découper un site en plusieurs fichiers avec `include`.
+- Lire des paramètres d'URL avec `$_GET`.
+- Se protéger du code malveillant avec `htmlspecialchars()`.

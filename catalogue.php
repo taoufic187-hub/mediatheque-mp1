@@ -1,50 +1,58 @@
 <?php
-require __DIR__ . '/data/livres.php';
-require __DIR__ . '/includes/fonctions.php';
+include "data/livres.php";
+include "includes/fonctions.php";
 
-$titrePage = 'Catalogue';
-$categories = listerCategories($livres);
-$erreur = '';
-$livresAffiches = $livres;
-$categorieActive = '';
+$titrePage = "Catalogue";
+$categories = array("roman", "informatique", "histoire", "jeunesse", "science");
+$livresAffiches = $livres;   // par défaut, on affiche tous les livres
+$erreur = "";
 
-// Filtrage par catégorie via ?categorie=...
-if (isset($_GET['categorie']) && $_GET['categorie'] !== '') {
-    $categorieActive = (string) $_GET['categorie'];
-    if (in_array($categorieActive, $categories, true)) {
-        $livresAffiches = filtrerParCategorie($livres, $categorieActive);
+// Si l'adresse contient ?categorie=... on filtre
+if (isset($_GET["categorie"]) && $_GET["categorie"] != "") {
+    $categorie = $_GET["categorie"];
+
+    if (in_array($categorie, $categories)) {
+        $livresAffiches = filtrerParCategorie($livres, $categorie);
     } else {
-        // Catégorie inconnue : message d'erreur, aucun livre affiché
-        $erreur = 'La catégorie « ' . e($categorieActive) . ' » n\'existe pas.';
-        $livresAffiches = [];
+        $erreur = "La catégorie « " . htmlspecialchars($categorie) . " » n'existe pas.";
     }
 }
 
-require __DIR__ . '/includes/header.php';
+include "includes/header.php";
 ?>
+
 <h2>Catalogue</h2>
 
-<p class="filtres">
+<p>
+    Filtrer :
     <a href="catalogue.php">Tous</a>
-    <?php foreach ($categories as $cat): ?>
-        | <a href="catalogue.php?categorie=<?= urlencode($cat) ?>"><?= e($cat) ?></a>
-    <?php endforeach; ?>
+    <?php foreach ($categories as $cat) { ?>
+        | <a href="catalogue.php?categorie=<?php echo $cat; ?>"><?php echo $cat; ?></a>
+    <?php } ?>
 </p>
 
-<?php if ($erreur !== ''): ?>
-    <p class="erreur"><?= $erreur ?></p>
+<?php if ($erreur != "") { ?>
+
+    <p class="erreur"><?php echo $erreur; ?></p>
     <p><a href="catalogue.php">Revenir à l'affichage complet</a></p>
-<?php else: ?>
-    <p><?= count($livresAffiches) ?> livre(s) affiché(s).</p>
+
+<?php } else { ?>
+
+    <p><?php echo count($livresAffiches); ?> livre(s) affiché(s).</p>
     <table>
-        <thead>
-            <tr><th>Titre</th><th>Auteur</th><th>Année</th><th>Catégorie</th><th>Prix</th><th>Disponibilité</th></tr>
-        </thead>
-        <tbody>
-            <?php foreach ($livresAffiches as $livre): ?>
-                <?= afficherLivre($livre) ?>
-            <?php endforeach; ?>
-        </tbody>
+        <tr>
+            <th>Titre</th>
+            <th>Auteur</th>
+            <th>Année</th>
+            <th>Catégorie</th>
+            <th>Prix</th>
+            <th>Disponibilité</th>
+        </tr>
+        <?php foreach ($livresAffiches as $livre) {
+            afficherLivre($livre);
+        } ?>
     </table>
-<?php endif; ?>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+
+<?php } ?>
+
+<?php include "includes/footer.php"; ?>
